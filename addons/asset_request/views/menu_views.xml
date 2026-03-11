@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================== -->
+    <!-- MENUS                            -->
+    <!-- ============================== -->
+    <!-- Root menu -->
+    <menuitem id="menu_asset_request_root"
+        name="Rental"
+        web_icon="asset_request,static/description/icon.png"
+        sequence="50"/>
+
+    <!-- Sub-menus -->
+    <menuitem id="menu_asset_request"
+        name="Asset Requests"
+        parent="menu_asset_request_root"
+        sequence="10"/>
+
+    <menuitem id="menu_asset_request_list"
+        name="Rental Asset Request"
+        parent="menu_asset_request"
+        action="action_asset_request"
+        sequence="10"/>
+
+    <!-- Configuration menu -->
+    <menuitem id="menu_asset_request_config"
+        name="Approval Configuration"
+        parent="menu_asset_request_root"
+        sequence="90"/>
+
+    <menuitem id="menu_asset_request_leasing"
+        name="Leasing"
+        parent="menu_asset_request_root"
+        action="action_asset_request_leasing"
+        sequence="80"/>
+
+    <menuitem id="menu_approval_matrix"
+        name="Approval Matrix"
+        parent="menu_asset_request_config"
+        action="action_approval_matrix"
+        sequence="10"/>
+
+    <menuitem id="menu_approval_rule"
+        name="Approval Rules"
+        parent="menu_asset_request_config"
+        action="action_approval_rule"
+        sequence="20"/>
+
+</odoo>

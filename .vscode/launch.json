@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Odoo Launch (Input Path)",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${input:odooPythonPath}",
+            "program": "${input:odooBinPath}",
+            "args": [
+                "-c",
+                "${input:odooConfPath}",
+                "--dev=xml"
+            ],
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Odoo Attach (Port 5678)",
+            "type": "debugpy",
+            "request": "attach",
+            "connect": {
+                "host": "127.0.0.1",
+                "port": 5678
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "odooPythonPath",
+            "type": "promptString",
+            "description": "Path Python untuk menjalankan Odoo (contoh: C:/Odoo/venv/Scripts/python.exe)",
+            "default": "C:/Odoo/venv/Scripts/python.exe"
+        },
+        {
+            "id": "odooBinPath",
+            "type": "promptString",
+            "description": "Path odoo-bin yang valid",
+            "default": "C:/Odoo/odoo/odoo-bin"
+        },
+        {
+            "id": "odooConfPath",
+            "type": "promptString",
+            "description": "Path odoo.conf",
+            "default": "${workspaceFolder}/odoo.conf"
+        }
+    ]
+}

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sequence for Request Number (KZN prefix) -->
+    <record id="seq_asset_request" model="ir.sequence">
+        <field name="name">Asset Request Sequence</field>
+        <field name="code">asset.request</field>
+        <field name="prefix">KZN</field>
+        <field name="padding">3</field>
+        <field name="number_next">101</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <!-- Default Approval Matrix Data: L1, L2, L3 -->
+    <!--
+        These are sample records. After install, go to
+        Approval Configuration to assign the correct users.
+    -->
+    <record id="approval_matrix_l1" model="asset.request.approval.matrix">
+        <field name="level">1</field>
+        <field name="role">Manager</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="approval_matrix_l2" model="asset.request.approval.matrix">
+        <field name="level">2</field>
+        <field name="role">Sr. Manager</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+    <record id="approval_matrix_l3" model="asset.request.approval.matrix">
+        <field name="level">3</field>
+        <field name="role">Direktur</field>
+        <field name="user_id" ref="base.user_admin"/>
+    </record>
+
+    <!-- Cron job: daily approval reminders -->
+    <record id="cron_asset_request_approval_reminder" model="ir.cron">
+        <field name="name">Asset Request: Daily Approval Reminder</field>
+        <field name="model_id" ref="model_asset_request"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_approval_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+
+    <record id="cron_asset_request_leasing_draft_bill" model="ir.cron">
+        <field name="name">Asset Request Leasing: Monthly Draft Vendor Bill</field>
+        <field name="model_id" ref="model_asset_request_leasing"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_create_monthly_vendor_bills()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="active">True</field>
+    </record>
+</odoo>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================== -->
+    <!-- APPROVAL MATRIX: Tree View      -->
+    <!-- ============================== -->
+    <record id="view_approval_matrix_tree" model="ir.ui.view">
+        <field name="name">asset.request.approval.matrix.tree</field>
+        <field name="model">asset.request.approval.matrix</field>
+        <field name="arch" type="xml">
+            <list string="Approval Matrix" editable="bottom">
+                <field name="level"/>
+                <field name="role"/>
+                <field name="user_id"/>
+                <field name="delegate_user_id"/>
+                <field name="delegation_start_date"/>
+                <field name="delegation_end_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================== -->
+    <!-- APPROVAL MATRIX: Form View      -->
+    <!-- ============================== -->
+    <record id="view_approval_matrix_form" model="ir.ui.view">
+        <field name="name">asset.request.approval.matrix.form</field>
+        <field name="model">asset.request.approval.matrix</field>
+        <field name="arch" type="xml">
+            <form string="Approval Matrix">
+                <sheet>
+                    <group>
+                        <field name="level"/>
+                        <field name="role"/>
+                        <field name="user_id"/>
+                        <field name="delegate_user_id"/>
+                        <field name="delegation_start_date"/>
+                        <field name="delegation_end_date"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_approval_rule_tree" model="ir.ui.view">
+        <field name="name">asset.request.approval.rule.tree</field>
+        <field name="model">asset.request.approval.rule</field>
+        <field name="arch" type="xml">
+            <list string="Approval Rules" editable="bottom">
+                <field name="brand_ids" widget="many2many_tags"/>
+                <field name="min_quantity"/>
+                <field name="max_quantity"/>
+                <field name="required_level"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_approval_rule_form" model="ir.ui.view">
+        <field name="name">asset.request.approval.rule.form</field>
+        <field name="model">asset.request.approval.rule</field>
+        <field name="arch" type="xml">
+            <form string="Approval Rule">
+                <sheet>
+                    <group>
+                        <field name="brand_ids" widget="many2many_tags"/>
+                        <field name="min_quantity"/>
+                        <field name="max_quantity"/>
+                        <field name="required_level"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================== -->
+    <!-- APPROVAL MATRIX: Action         -->
+    <!-- ============================== -->
+    <record id="action_approval_matrix" model="ir.actions.act_window">
+        <field name="name">Approval Configuration</field>
+        <field name="res_model">asset.request.approval.matrix</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure your approval matrix levels
+            </p>
+            <p>
+                L1 – Manager, L2 – Sr. Manager, L3 – Direktur
+            </p>
+        </field>
+    </record>
+
+    <record id="action_approval_rule" model="ir.actions.act_window">
+        <field name="name">Approval Rules</field>
+        <field name="res_model">asset.request.approval.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure brand and quantity rules for required approval level
+            </p>
+        </field>
+    </record>
+
+</odoo>

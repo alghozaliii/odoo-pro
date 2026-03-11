@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_asset_request_leasing_tree" model="ir.ui.view">
+        <field name="name">asset.request.leasing.tree</field>
+        <field name="model">asset.request.leasing</field>
+        <field name="arch" type="xml">
+            <list string="Leasing Request"
+                decoration-info="state == 'draft'"
+                decoration-warning="state == 'confirmed'"
+                decoration-success="state == 'done'"
+                decoration-danger="state in ('rejected', 'cancel')">
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="partner_id"/>
+                <field name="lease_start_date"/>
+                <field name="lease_principal"/>
+                <field name="lease_term_years"/>
+                <field name="lease_monthly_payment"/>
+                <field name="state" widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-warning="state == 'confirmed'"
+                    decoration-success="state == 'done'"
+                    decoration-danger="state in ('rejected', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_asset_request_leasing_form" model="ir.ui.view">
+        <field name="name">asset.request.leasing.form</field>
+        <field name="model">asset.request.leasing</field>
+        <field name="arch" type="xml">
+            <form string="Leasing Request">
+                <header>
+                    <button name="action_submit" string="Submit"
+                        type="object" class="btn btn-primary"
+                        invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve"
+                        type="object" class="btn btn-success"
+                        invisible="state != 'confirmed'"
+                        groups="asset_request.group_asset_request_approver,asset_request.group_asset_request_manager"/>
+                    <button name="action_reject" string="Reject"
+                        type="object" class="btn btn-danger"
+                        invisible="state != 'confirmed'"
+                        groups="asset_request.group_asset_request_approver,asset_request.group_asset_request_manager"/>
+                    <button name="action_cancel" string="Cancel"
+                        type="object"
+                        invisible="state in ('done', 'rejected', 'cancel')"/>
+                    <button name="action_set_draft" string="Reset to Draft"
+                        type="object"
+                        invisible="state == 'draft'"
+                        groups="asset_request.group_asset_request_manager"/>
+                    <button name="action_post_monthly_vendor_bill" string="Post Monthly Vendor Bill"
+                        type="object" class="btn btn-primary"
+                        invisible="state != 'done'"
+                        groups="asset_request.group_asset_request_approver,asset_request.group_asset_request_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="request_id" readonly="state != 'draft'" domain="[('state', '=', 'approved')]"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="currency_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="lease_start_date" readonly="state != 'draft'"/>
+                            <field name="lease_principal" readonly="state != 'draft'"/>
+                            <field name="lease_term_years" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Calculation Result">
+                        <field name="lease_months" readonly="1"/>
+                        <field name="lease_annual_rate" readonly="state != 'draft'"/>
+                        <field name="lease_monthly_rate" readonly="1"/>
+                        <field name="lease_monthly_payment" readonly="1"/>
+                        <button name="action_generate_amortization_schedule"
+                            string="Generate Amortization Schedule"
+                            type="object"
+                            class="btn btn-primary"
+                            invisible="state != 'draft'"/>
+                    </group>
+
+                    <group string="Accounting Setup">
+                        <field name="company_id" readonly="1"/>
+                        <field name="purchase_journal_id" readonly="state == 'done'"/>
+                        <field name="lease_payable_account_id" readonly="state == 'done'"/>
+                        <field name="interest_expense_account_id" readonly="state == 'done'"/>
+                    </group>
+
+                    <field name="amortization_line_ids" nolabel="1" readonly="1">
+                        <list create="0" delete="0">
+                            <field name="sequence" string="Month"/>
+                            <field name="date"/>
+                            <field name="payment_amount"/>
+                            <field name="interest_rate"/>
+                            <field name="interest_amount"/>
+                            <field name="principal_amount"/>
+                            <field name="balance_amount"/>
+                            <field name="move_id"/>
+                            <field name="move_state" widget="badge"
+                                decoration-muted="move_state == 'draft'"
+                                decoration-success="move_state == 'posted'"
+                                decoration-danger="move_state == 'cancel'"/>
+                            <button name="action_create_vendor_bill" string="Create Bill"
+                                type="object" class="btn btn-primary"
+                                invisible="move_id != False"
+                                context="{'from_leasing': True}"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_asset_request_leasing_search" model="ir.ui.view">
+        <field name="name">asset.request.leasing.search</field>
+        <field name="model">asset.request.leasing</field>
+        <field name="arch" type="xml">
+            <search string="Search Leasing Request">
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="partner_id"/>
+                <filter string="Draft" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Confirmed" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
+                <filter string="Done" name="filter_done" domain="[('state','=','done')]"/>
+                <filter string="Rejected" name="filter_rejected" domain="[('state','=','rejected')]"/>
+                <filter string="Canceled" name="filter_cancel" domain="[('state','=','cancel')]"/>
+                <separator/>
+                <filter string="Group by Request" name="group_request" context="{'group_by': 'request_id'}"/>
+                <filter string="Group by Partner" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                <filter string="Group by Start Date" name="group_start" context="{'group_by': 'lease_start_date'}"/>
+                <filter string="Group by Status" name="group_state" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_asset_request_leasing" model="ir.actions.act_window">
+        <field name="name">Leasing</field>
+        <field name="res_model">asset.request.leasing</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_asset_request_leasing_search"/>
+    </record>
+</odoo>

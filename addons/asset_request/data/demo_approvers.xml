@@ -1,0 +1,77 @@
+<!-- Demo Data: 3 Approver Users -->
+<odoo>
+    <data noupdate="0">
+        
+        <!-- ============================================ -->
+        <!-- DEMO USERS: Manager, SR Manager, Direktur    -->
+        <!-- ============================================ -->
+        
+        <!-- User 1: Manager Level 1 -->
+        <record id="user_manager_level1" model="res.users">
+            <field name="name">Budi Manager</field>
+            <field name="login">manager@company.com</field>
+            <field name="email">manager@company.com</field>
+            <field name="password">manager123</field>
+            <field name="group_ids" eval="[
+                (4, ref('base.group_user')),
+                (4, ref('asset_request.group_asset_request_user')),
+                (4, ref('asset_request.group_asset_request_approver'))
+            ]"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- User 2: SR Manager Level 2 -->
+        <record id="user_srmanager_level2" model="res.users">
+            <field name="name">Siti SR Manager</field>
+            <field name="login">srmanager@company.com</field>
+            <field name="email">srmanager@company.com</field>
+            <field name="password">srmanager123</field>
+            <field name="group_ids" eval="[
+                (4, ref('base.group_user')),
+                (4, ref('asset_request.group_asset_request_user')),
+                (4, ref('asset_request.group_asset_request_approver'))
+            ]"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- User 3: Direktur Level 3 -->
+        <record id="user_direktur_level3" model="res.users">
+            <field name="name">Pak Direktur</field>
+            <field name="login">direktur@company.com</field>
+            <field name="email">direktur@company.com</field>
+            <field name="password">direktur123</field>
+            <field name="group_ids" eval="[
+                (4, ref('base.group_user')),
+                (4, ref('asset_request.group_asset_request_user')),
+                (4, ref('asset_request.group_asset_request_approver'))
+            ]"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- ============================================ -->
+        <!-- APPROVAL MATRIX WITH DEMO USERS              -->
+        <!-- ============================================ -->
+        
+        <!-- Approval Level 1: Manager -->
+        <record id="approval_matrix_level1" model="asset.request.approval.matrix">
+            <field name="level">1</field>
+            <field name="role">Manager</field>
+            <field name="user_id" ref="user_manager_level1"/>
+        </record>
+
+        <!-- Approval Level 2: SR Manager -->
+        <record id="approval_matrix_level2" model="asset.request.approval.matrix">
+            <field name="level">2</field>
+            <field name="role">SR Manager</field>
+            <field name="user_id" ref="user_srmanager_level2"/>
+        </record>
+
+        <!-- Approval Level 3: Direktur -->
+        <record id="approval_matrix_level3" model="asset.request.approval.matrix">
+            <field name="level">3</field>
+            <field name="role">Direktur</field>
+            <field name="user_id" ref="user_direktur_level3"/>
+        </record>
+
+    </data>
+</odoo>

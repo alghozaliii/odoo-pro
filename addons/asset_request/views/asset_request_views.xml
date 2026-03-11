@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================== -->
+    <!-- ASSET REQUEST: List View        -->
+    <!-- ============================== -->
+    <record id="view_asset_request_tree" model="ir.ui.view">
+        <field name="name">asset.request.tree</field>
+        <field name="model">asset.request</field>
+        <field name="arch" type="xml">
+            <list string="Pengajuan Asset" decoration-info="state == 'draft'" decoration-warning="state == 'waiting'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="request_number"/>
+                <field name="name"/>
+                <field name="date_display" string="Date"/>
+                <field name="partner_id"/>
+                <field name="request_type"/>
+                <field name="required_date_display" string="Required Date"/>
+                <field name="attachment_count" string="Attachments"/>
+                <field name="state" widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-warning="state == 'waiting'"
+                    decoration-success="state == 'approved'"
+                    decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================== -->
+    <!-- ASSET REQUEST: Form View        -->
+    <!-- ============================== -->
+    <record id="view_asset_request_form" model="ir.ui.view">
+        <field name="name">asset.request.form</field>
+        <field name="model">asset.request</field>
+        <field name="arch" type="xml">
+            <form string="Pengajuan Asset">
+                <header>
+                    <button name="action_submit" string="Ajukan"
+                        type="object" class="btn btn-primary"
+                        invisible="state != 'draft'"/>
+                    <button name="action_resubmit" string="Ubah ke Draft"
+                        type="object" class="btn btn-primary"
+                        invisible="state != 'rejected'"/>
+                    <button name="action_reset_to_new" string="Reset to Draft"
+                        type="object"
+                        invisible="state not in ('waiting', 'rejected')"
+                        groups="asset_request.group_asset_request_manager"/>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,waiting,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="request_number" class="oe_edit_only" string="Request Number"/>
+                        <h2>
+                            <field name="request_number" readonly="1"/>
+                        </h2>
+                        <h1>
+                            <label for="name" string="Request Description" class="oe_edit_only"/>
+                            <field name="name" readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" invisible="state != 'draft'" options="{'numeric': true}"/>
+                            <field name="date_display" string="Date" readonly="1" invisible="state == 'draft'"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="request_type"/>
+                            <field name="required_date" invisible="state != 'draft'" options="{'numeric': true}"/>
+                            <field name="required_date_display" string="Required Date" readonly="1" invisible="state == 'draft'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Tambahkan catatan pengajuan..."/>
+                    </group>
+                    <notebook>
+                        <!-- Tab 1: Line Items -->
+                        <page string="Line Items" name="line_items">
+                            <field name="line_ids"
+                                readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="line_number" string="No." readonly="1"/>
+                                    <field name="brand_id"/>
+                                    <field name="model_id"/>
+                                    <field name="quantity"/>
+                                </list>
+                            </field>
+                        </page>
+                        <!-- Tab 2: Approval Stage -->
+                        <page string="Approval Stage" name="approval_stage">
+                            <field name="approval_ids" readonly="1">
+                                <list decoration-bf="is_current_step == True" decoration-muted="status == 'waiting'">
+                                    <field name="sequence" string="Level"/>
+                                    <field name="role"/>
+                                    <field name="user_id"/>
+                                    <field name="delegated_user_id"/>
+                                    <field name="status" widget="badge"
+                                        decoration-muted="status == 'waiting'"
+                                        decoration-warning="status == 'pending'"
+                                        decoration-success="status == 'approved'"
+                                        decoration-info="status == 'skipped'"
+                                        decoration-danger="status == 'rejected'"/>
+                                    <field name="is_current_step" column_invisible="1"/>
+                                    <field name="approval_date"/>
+                                    <field name="note"/>
+                                    <button name="action_approve" string="✓ Approve"
+                                        type="object" class="btn btn-success"
+                                        invisible="is_current_step == False or status != 'pending'"
+                                        context="{'from_approval': True}"/>
+                                    <button name="action_reject" string="✗ Reject"
+                                        type="object" class="btn btn-danger"
+                                        invisible="is_current_step == False or status != 'pending'"
+                                        context="{'from_approval': True}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Attachments" name="attachments">
+                            <field
+                                name="attachment_ids"
+                                widget="many2many_binary"
+                                context="{'default_res_model': 'asset.request', 'default_res_id': id}"
+                            />
+                        </page>
+                    </notebook>
+                </sheet>
+                <!-- Chatter for log notes / attachments -->
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================== -->
+    <!-- ASSET REQUEST: Search View      -->
+    <!-- ============================== -->
+    <record id="view_asset_request_search" model="ir.ui.view">
+        <field name="name">asset.request.search</field>
+        <field name="model">asset.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Asset Requests">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="request_type"/>
+                <filter string="Draft" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Waiting for Approval" name="filter_waiting" domain="[('state','=','waiting')]"/>
+                <filter string="Approved" name="filter_approved" domain="[('state','=','approved')]"/>
+                <filter string="Rejected" name="filter_rejected" domain="[('state','=','rejected')]"/>
+                <separator/>
+                <filter string="My Pending Approvals" name="filter_my_approvals" 
+                    domain="[('approval_ids.user_id','=',uid),('approval_ids.status','=','pending')]"/>
+                <filter string="Assigned to Me" name="filter_assigned_to_me" 
+                    domain="[('approval_ids.user_id','=',uid)]"/>
+                <separator/>
+                <filter string="Group by Status" name="group_state" context="{'group_by': 'state'}"/>
+                <filter string="Group by Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                <filter string="Group by Type" name="group_type" context="{'group_by': 'request_type'}"/>
+                <filter string="Group by Date" name="group_date" context="{'group_by': 'date'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================== -->
+    <!-- ASSET REQUEST: Action           -->
+    <!-- ============================== -->
+    <record id="action_asset_request" model="ir.actions.act_window">
+        <field name="name">Pengajuan Asset</field>
+        <field name="res_model">asset.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_asset_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Pengajuan Asset
+            </p>
+        </field>
+    </record>
+
+</odoo>     
